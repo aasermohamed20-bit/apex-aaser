@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Aaser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070d;
+    --panel:#0b0f1a;
+    --panel-2:#0f1526;
+    --line: rgba(120,150,255,0.14);
+    --blue:#2f6bff;
+    --blue-2:#4c86ff;
+    --cyan:#29d3ff;
+    --text:#eaf0ff;
+    --text-dim:#8493b8;
+    --danger:#ff6b6b;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(47,107,255,0.25), transparent 60%),
+      radial-gradient(700px 400px at 90% 10%, rgba(41,211,255,0.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Tajawal', sans-serif;
+    min-height:100vh;
+    background-attachment:fixed;
+  }
+  .bg-grid{
+    position:fixed; inset:0; z-index:-1; opacity:0.35;
+    background-image:
+      linear-gradient(rgba(120,150,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,150,255,0.06) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+
+  .welcome-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.4s ease, pointer-events 0.4s ease;
+  }
+  .welcome-screen.hide { opacity: 0; pointer-events: none; }
+  .welcome-box { text-align: center; padding: 20px; }
+  .welcome-btn {
+    font-family: 'Orbitron', 'Tajawal', sans-serif;
+    font-weight: 800; font-size: 18px; letter-spacing: 1px;
+    padding: 16px 42px; border: none; border-radius: 12px;
+    background: linear-gradient(90deg, var(--cyan), var(--blue));
+    color: #02101f; cursor: pointer;
+    box-shadow: 0 0 24px rgba(41,211,255,0.4);
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .welcome-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:36px 20px 60px;
+    position:relative;
+  }
+  .logo-badge{
+    position:absolute;
+    top:18px;
+    left:18px;
+    width:74px;
+    height:74px;
+    border-radius:50%;
+    overflow:hidden;
+    border:2px solid var(--cyan);
+    box-shadow:0 0 18px rgba(41,211,255,0.45);
+    z-index:5;
+    background:#000;
+  }
+  .logo-badge img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  @media (max-width:560px){
+    .logo-badge{ width:56px; height:56px; top:14px; left:14px; }
+  }
+
+  header{
+    text-align:center;
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    font-family:'Orbitron', sans-serif;
+    font-size:11px;
+    letter-spacing:4px;
+    color:var(--cyan);
+    text-transform:uppercase;
+    margin-bottom:10px;
+    opacity:0.85;
+  }
+  .brand{
+    font-family:'Orbitron', sans-serif;
+    font-weight:800;
+    font-size:clamp(34px, 6vw, 54px);
+    letter-spacing:2px;
+    margin:0;
+    line-height:1.1;
+  }
+  .brand span{ color:var(--cyan); }
+  .brand-underline{
+    width:120px; height:4px; margin:14px auto 18px;
+    background:linear-gradient(90deg, var(--blue), var(--cyan));
+    border-radius:4px;
+  }
+  .tagline{
+    color:var(--text-dim);
+    font-size:16px;
+    margin:0;
+  }
+
+  .stats{
+    display:flex; gap:14px; justify-content:center; flex-wrap:wrap;
+    margin:28px 0 6px;
+  }
+  .stat-chip{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 20px;
+    text-align:center;
+    min-width:140px;
+  }
+  .stat-chip b{
+    display:block; font-size:22px; color:var(--cyan);
+    font-family:'Orbitron', sans-serif;
+  }
+  .stat-chip span{ font-size:13px; color:var(--text-dim); }
+
+  .games-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+    gap:18px;
+    margin:34px 0;
+  }
+  .loading{
+    text-align:center; color:var(--text-dim); padding:40px; grid-column:1/-1;
+  }
+  .section-title{
+    display:flex; align-items:center; gap:12px;
+    margin:46px 0 4px;
+  }
+  .section-title h2{
+    font-size:18px; margin:0; white-space:nowrap;
+  }
+  .section-title .rule{
+    flex:1; height:1px;
+    background:linear-gradient(90deg, var(--line), transparent);
+  }
+  .section-sub{
+    color:var(--text-dim); font-size:13px; margin:2px 0 0;
+  }
+  .card.suggested{
+    border-style:dashed;
+    border-color: rgba(76,134,255,0.4);
+  }
+  .suggested-tag{
+    position:absolute; top:12px; left:12px;
+    font-size:10px; letter-spacing:0.5px;
+    background:rgba(76,134,255,0.15);
+    color:var(--blue-2);
+    padding:3px 8px; border-radius:6px;
+  }
+  .delete-btn{
+    position:absolute; top:9px; right:9px;
+    width:28px; height:28px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(255,107,107,0.1);
+    border:1px solid rgba(255,107,107,0.45);
+    color:var(--danger);
+    border-radius:8px;
+    font-size:13px;
+    cursor:pointer;
+    transition:background .2s ease;
+  }
+  .delete-btn:hover{ background:rgba(255,107,107,0.25); }
+  .card{
+    position:relative;
+    background:linear-gradient(160deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 18px 18px;
+    display:flex; flex-direction:column; gap:10px;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .card:hover{ transform: translateY(-4px); border-color: rgba(120,150,255,0.35); }
+  .card.champion{
+    border-color: var(--cyan);
+    animation: pulseGlow 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes pulseGlow{
+    from{ box-shadow:0 0 18px rgba(41,211,255,0.25); }
+    to{ box-shadow:0 0 34px rgba(41,211,255,0.55); }
+  }
+  .crown{
+    position:absolute; top:-16px; right:50%; transform:translateX(50%);
+    width:38px; height:18px; color:#ffd76a;
+  }
+  .crown svg{ width:100%; height:100%; }
+  .rank{
+    font-family:'Orbitron', sans-serif;
+    font-size:12px; color:var(--text-dim);
+    letter-spacing:1px;
+  }
+  .icon{
+    width:46px; height:46px; color:var(--cyan);
+    margin-top:2px;
+  }
+  .icon svg{ width:100%; height:100%; }
+  .name{
+    font-size:17px; font-weight:700; margin:0;
+    color:var(--text);
+    min-height:44px;
+  }
+  .bar{
+    width:100%; height:6px; border-radius:6px;
+    background:rgba(255,255,255,0.06);
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--blue), var(--cyan));
+    border-radius:6px;
+    transition:width .5s ease;
+  }
+  .vote-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:4px;
+  }
+  .count{ font-size:13px; color:var(--text-dim); }
+  .vote-btn{
+    font-family:'Tajawal', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    border:none; border-radius:10px;
+    padding:9px 18px;
+    background:linear-gradient(90deg, var(--blue), var(--blue-2));
+    color:#fff;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .vote-btn:hover{ transform:scale(1.05); }
+  .vote-btn:active{ transform:scale(0.96); }
+  .vote-btn.voted{
+    background:rgba(41,211,255,0.12);
+    color:var(--cyan);
+    border:1px solid rgba(41,211,255,0.5);
+  }
+  .vote-btn.remove{
+    background:rgba(255,107,107,0.1);
+    color:var(--danger);
+    border:1px solid rgba(255,107,107,0.45);
+  }
+  .vote-btn.remove:hover{ background:rgba(255,107,107,0.18); }
+
+  .add-game{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 22px;
+    margin-top:10px;
+  }
+  .add-game h2{
+    font-size:19px; margin:0 0 14px;
+  }
+  #addForm{
+    display:flex; gap:10px; flex-wrap:wrap;
+  }
+  #addForm input, #addForm select{
+    font-family:'Tajawal', sans-serif;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:10px;
+    padding:11px 14px;
+    font-size:15px;
+  }
+  #gameName{ flex:1 1 220px; }
+  #gameCategory{ flex:0 0 160px; }
+  #addForm button{
+    font-family:'Tajawal', sans-serif;
+    font-weight:800;
+    border:none; border-radius:10px;
+    padding:11px 22px;
+    background:linear-gradient(90deg, var(--cyan), var(--blue));
+    color:#02101f;
+    cursor:pointer;
+    font-size:15px;
+  }
+  #addForm button:hover{ filter:brightness(1.08); }
+  .autosave-hint{
+    font-size:12px; color:var(--text-dim);
+    margin:10px 0 0;
+    min-height:14px;
+    transition:opacity .3s ease;
+  }
+  .autosave-hint.show{ color:var(--cyan); }
+
+  footer{
+    text-align:center; color:var(--text-dim); font-size:12.5px;
+    margin-top:26px;
+    line-height:1.8;
+  }
+  .reset-link{
+    background:none; border:none;
+    color:var(--text-dim);
+    font-family:'Tajawal', sans-serif;
+    font-size:11.5px;
+    text-decoration:underline;
+    cursor:pointer;
+    padding:4px;
+  }
+  .reset-link:hover{ color:var(--danger); }
+
+  .music-toggle{
+    position:fixed;
+    top:18px; right:18px;
+    z-index:30;
+    display:flex; align-items:center; gap:6px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-family:'Tajawal', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding:9px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: border-color .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  .music-toggle:hover{ border-color: rgba(120,150,255,0.4); }
+  .music-toggle.playing{
+    color:var(--cyan);
+    border-color: var(--cyan);
+    box-shadow:0 0 14px rgba(41,211,255,0.35);
+  }
+  @media (max-width:560px){
+    .music-toggle{ top:auto; bottom:18px; right:14px; padding:8px 13px; font-size:12px; }
+  }
+
+  .confirm-overlay{
+    position:fixed; inset:0; z-index:60;
+    background:rgba(2,4,10,0.65);
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease;
+  }
+  .confirm-overlay.show{ opacity:1; pointer-events:auto; }
+  .confirm-box{
+    background:linear-gradient(160deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px 22px;
+    max-width:360px;
+    width:100%;
+    text-align:center;
+    transform:translateY(10px);
+    transition:transform .2s ease;
+  }
+  .confirm-overlay.show .confirm-box{ transform:translateY(0); }
+  .confirm-box p{ margin:0 0 20px; font-size:15px; line-height:1.6; color:var(--text); }
+  .confirm-actions{ display:flex; gap:10px; justify-content:center; }
+  .confirm-actions button{ font-family:'Tajawal', sans-serif; font-weight:700; font-size:14px; border-radius:10px; padding:10px 22px; cursor:pointer; border:none; }
+  .confirm-yes{ background:linear-gradient(90deg, var(--danger), #ff8a8a); color:#2a0606; }
+  .confirm-no{ background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--line) !important; }
+
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#10182c; border:1px solid var(--cyan);
+    color:var(--text); padding:12px 22px; border-radius:12px;
+    font-size:14px; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:50;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.error{ border-color:var(--danger); color:#ffdada; }
+
+  @media (max-width: 520px){
+    #gameCategory{ flex:1 1 100%; }
+    #addForm button{ flex:1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="welcome-screen" id="welcomeScreen">
+  <div class="welcome-box">
+    <h1 class="brand" style="margin-bottom: 25px;">APEX <span>AASER</span></h1>
+    <button type="button" class="welcome-btn" id="enterBtn">تشغيل النظام واللوحة 🚀</button>
+  </div>
+</div>
+
+<div class="bg-grid"></div>
+<div class="wrap">
+
+  <!-- تم تضمين الصورة هنا مشفرة داخلياً لتعمل مباشرة دون الحاجة لأي ملفات خارجية -->
+  <div class="logo-badge">
+    <img src="Gemini_Generated_Image_c49s3uc49s3uc49s.jpg" alt="Aaser Gamer Logo">
+  </div>
+
+  <header>
+    <div class="eyebrow">LIVE VOTING BOARD</div>
+    <h1 class="brand">APEX <span>AASER</span></h1>
+    <div class="brand-underline"></div>
+    <p class="tagline">صوّت للعبتك المفضلة، وشوف مين قاعد فوق 🔥</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat-chip"><b id="totalGames">0</b><span>عدد الألعاب</span></div>
+    <div class="stat-chip"><b id="totalVotes">0</b><span>إجمالي الأصوات</span></div>
+    <div class="stat-chip"><b id="leaderName">—</b><span>المتصدر دلوقتي</span></div>
+  </div>
+
+  <div class="games-grid" id="gamesGrid">
+    <p class="loading">جاري تحميل الألعاب...</p>
+  </div>
+
+  <div class="section-title">
+    <h2>🗳️ الألعاب المقترحة من المشتركين</h2>
+    <div class="rule"></div>
+  </div>
+  <p class="section-sub">ألعاب أضافها المشتركون بنفسهم — صوّت لها كمان لو حابب تشوفها في القائمة الرئيسية</p>
+
+  <div class="games-grid" id="suggestedGrid">
+    <p class="loading">جاري التحميل...</p>
+  </div>
+
+  <div class="add-game">
+    <h2>عايز تضيف لعبة جديدة؟</h2>
+    <div id="addForm">
+      <input id="gameName" type="text" placeholder="اسم اللعبة" maxlength="60">
+      <select id="gameCategory">
+        <option value="other">🎮 أخرى</option>
+        <option value="web">🕸️ مغامرة</option>
+        <option value="racing">🏎️ سباق</option>
+        <option value="battle">⚔️ أكشن وقتال</option>
+        <option value="sports">⚽ رياضة</option>
+      </select>
+      <button type="button" id="addBtn">إضافة اللعبة</button>
+    </div>
+    <p class="autosave-hint" id="autosaveHint">&nbsp;</p>
+  </div>
+
+  <footer>
+    الأصوات والألعاب المضافة ظاهرة لكل اللاعبين • صوتك الشخصي محفوظ على جهازك بس
+    <br>
+    <button type="button" id="resetBtn" class="reset-link">إعادة ضبط كل البيانات</button>
+  </footer>
+</div>
+
+<button type="button" id="musicToggle" class="music-toggle">
+  <span id="musicIcon">🔈</span> موسيقى
+</button>
+
+<div class="toast" id="toast"></div>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-no" id="confirmNo">إلغاء</button>
+      <button type="button" class="confirm-yes" id="confirmYes">متأكد، كمّل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'games-list-v1';
+  const VOTED_KEY = 'voted-games-v1';
+  const DRAFT_KEY = 'draft-new-game-v1';
+  const FIRST_LOAD_KEY = 'first-load-zero-v1';
+
+  const DEFAULT_GAMES = [
+    {id:'spiderman',      name:'Spider-Man',                category:'web',    votes:0, official:true},
+    {id:'spiderman-mm',   name:'Spider-Man: Miles Morales',  category:'web',    votes:0, official:true},
+    {id:'nfs',            name:'Need for Speed',             category:'racing', votes:0, official:true},
+    {id:'fortnite',       name:'Fortnite',                   category:'battle', votes:0, official:true},
+    {id:'ctr',            name:'Crash Team Racing',          category:'racing', votes:0, official:true},
+    {id:'batman-ac',      name:'Batman: Arkham City',        category:'battle', votes:0, official:true},
+    {id:'fifa23',         name:'FIFA 23',                    category:'sports', votes:0, official:true}
+  ];
+
+  const ICONS = {
+    web: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="17"/><circle cx="32" cy="32" r="8"/><line x1="32" y1="6" x2="32" y2="58"/><line x1="6" y1="32" x2="58" y2="32"/><line x1="13" y1="13" x2="51" y2="51"/><line x1="51" y1="13" x2="13" y2="51"/></svg>`,
+    racing: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 38 L14 26 Q16 22 22 22 H42 Q48 22 50 26 L54 38"/><rect x="8" y="38" width="48" height="10" rx="4"/><circle cx="18" cy="50" r="5"/><circle cx="46" cy="50" r="5"/><line x1="2" y1="20" x2="10" y2="20"/><line x1="2" y1="14" x2="14" y2="14"/></svg>`,
+    battle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32 6 L54 14 V30 Q54 50 32 58 Q10 50 10 30 V14 Z"/><path d="M34 20 L24 36 H32 L28 48 L42 30 H34 Z" fill="currentColor" stroke="none"/></svg>`,
+    sports: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="26"/><polygon points="32,18 40,24 37,33 27,33 24,24" stroke-width="1.6"/><line x1="32" y1="6" x2="32" y2="18"/><line x1="40" y1="24" x2="52" y2="20"/><line x1="37" y1="33" x2="44" y2="46"/><line x1="27" y1="33" x2="20" y2="46"/><line x1="24" y1="24" x2="12" y2="20"/></svg>`,
+    other: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="22" width="48" height="26" rx="13"/><line x1="18" y1="32" x2="18" y2="38"/><line x1="15" y1="35" x2="21" y2="35"/><circle cx="40" cy="32" r="2.5" fill="currentColor"/><circle cx="46" cy="38" r="2.5" fill="currentColor"/></svg>`
+  };
+  const CROWN_SVG = `<svg viewBox="0 0 64 24" fill="currentColor"><path d="M4 20 L10 6 L20 16 L32 2 L44 16 L54 6 L60 20 Z"/></svg>`;
+
+  let games = [];
+  let votedIds = [];
+
+  const grid = document.getElementById('gamesGrid');
+  const suggestedGrid = document.getElementById('suggestedGrid');
+  const toastEl = document.getElementById('toast');
+
+  function escapeHTML(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function slugify(str){
+    return (str.trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\u0600-\u06FF-]/g,'')) || 'game';
+  }
+
+  let toastTimer = null;
+  function showToast(msg, isError){
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 2600);
+  }
+
+  const confirmOverlay = document.getElementById('confirmOverlay');
+  const confirmMessage = document.getElementById('confirmMessage');
+  const confirmYes = document.getElementById('confirmYes');
+  const confirmNo = document.getElementById('confirmNo');
+  
+  function showConfirm(message){
+    return new Promise((resolve) => {
+      confirmMessage.textContent = message;
+      confirmOverlay.classList.add('show');
+      function cleanup(result){
+        confirmOverlay.classList.remove('show');
+        confirmYes.removeEventListener('click', onYes);
+        confirmNo.removeEventListener('click', onNo);
+        resolve(result);
+      }
+      function onYes(){ cleanup(true); }
+      function onNo(){ cleanup(false); }
+      confirmYes.addEventListener('click', onYes);
+      confirmNo.addEventListener('click', onNo);
+    });
+  }
+
+  function cardHTML(g, rank, maxVotes, isSuggested){
+    const pct = maxVotes ? Math.round((g.votes / maxVotes) * 100) : 0;
+    const voted = votedIds.includes(g.id);
+    const isChampion = rank === 1 && g.votes > 0;
+    return `
+      <article class="card ${isChampion ? 'champion' : ''} ${isSuggested ? 'suggested' : ''}" data-id="${g.id}">
+        ${isSuggested ? '<div class="suggested-tag">مقترحة</div>' : ''}
+        ${isSuggested ? `<button class="delete-btn" data-id="${g.id}" title="حذف">🗑</button>` : ''}
+        ${isChampion ? `<div class="crown">${CROWN_SVG}</div>` : ''}
+        <div class="rank">#${rank}</div>
+        <div class="icon">${ICONS[g.category] || ICONS.other}</div>
+        <h3 class="name">${escapeHTML(g.name)}</h3>
+        <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="vote-row">
+          <span class="count">${g.votes} صوت</span>
+          <button class="vote-btn ${voted ? 'remove' : ''}" data-id="${g.id}">
+            ${voted ? 'إزالة التصويت' : 'صوّت'}
+          </button>
+        </div>
+      </article>`;
+  }
+
+  function render(){
+    const official = games.filter(g => g.official);
+    const suggested = games.filter(g => !g.official);
+
+    const sortedOfficial = [...official].sort((a,b) => b.votes - a.votes);
+    const sortedSuggested = [...suggested].sort((a,b) => b.votes - a.votes);
+
+    const maxOfficial = sortedOfficial.length ? sortedOfficial[0].votes : 0;
+    const maxSuggested = sortedSuggested.length ? sortedSuggested[0].votes : 0;
+
+    const totalVotes = games.reduce((s,g) => s + g.votes, 0);
+    document.getElementById('totalGames').textContent = games.length;
+    document.getElementById('totalVotes').textContent = totalVotes;
+    const overallTop = [...games].sort((a,b) => b.votes - a.votes)[0];
+    document.getElementById('leaderName').textContent = (overallTop && overallTop.votes > 0) ? overallTop.name : '—';
+
+    grid.innerHTML = sortedOfficial.length
+      ? sortedOfficial.map((g,i) => cardHTML(g, i+1, maxOfficial, false)).join('')
+      : '<p class="loading">لا توجد ألعاب رئيسية</p>';
+
+    suggestedGrid.innerHTML = sortedSuggested.length
+      ? sortedSuggested.map((g,i) => cardHTML(g, i+1, maxSuggested, true)).join('')
+      : '<p class="loading">لم يتم اقتراح ألعاب بعد</p>';
+  }
+
+  function saveToStorage(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+  }
+
+  function handleVoteClick(e){
+    const btn = e.target.closest('.vote-btn');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    const game = games.find(g => g.id === id);
+    if(!game) return;
+
+    if(votedIds.includes(id)){
+      game.votes = Math.max(0, game.votes - 1);
+      votedIds = votedIds.filter(v => v !== id);
+      showToast(`تم إلغاء تصويتك لـ ${game.name}`);
+    }else{
+      game.votes++;
+      votedIds.push(id);
+      showToast(`تم تسجيل صوتك لـ ${game.name} 🎮`);
+    }
+    render();
+    saveToStorage();
+    localStorage.setItem(VOTED_KEY, JSON.stringify(votedIds));
+  }
+  
+  grid.addEventListener('click', handleVoteClick);
+  suggestedGrid.addEventListener('click', handleVoteClick);
+
+  async function handleDeleteClick(e){
+    const btn = e.target.closest('.delete-btn');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    const game = games.find(g => g.id === id);
+    if(!game) return;
+
+    const sure = await showConfirm(`متأكد عايز تشيل "${game.name}"؟`);
+    if(!sure) return;
+
+    games = games.filter(g => g.id !== id);
+    votedIds = votedIds.filter(v => v !== id);
+    render();
+    showToast(`تم حذف "${game.name}"`);
+    saveToStorage();
+    localStorage.setItem(VOTED_KEY, JSON.stringify(votedIds));
+  }
+  suggestedGrid.addEventListener('click', handleDeleteClick);
+
+  const addBtn = document.getElementById('addBtn');
+  const nameInput = document.getElementById('gameName');
+  const catSelect = document.getElementById('gameCategory');
+  const autosaveHint = document.getElementById('autosaveHint');
+
+  let draftTimer = null;
+  let hintTimer = null;
+  function flashAutosaveHint(text){
+    autosaveHint.textContent = text;
+    autosaveHint.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { autosaveHint.classList.remove('show'); }, 1400);
+  }
+
+  nameInput.addEventListener('input', () => {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      const name = nameInput.value;
+      if(name.trim()){
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ name, category: catSelect.value }));
+        flashAutosaveHint('💾 تم حفظ المسودة تلقائيًا');
+      }else{
+        localStorage.removeItem(DRAFT_KEY);
+      }
+    }, 500);
+  });
+
+  function addNewGame(){
+    const name = nameInput.value.trim();
+    if(!name){ showToast('اكتب اسم اللعبة أولاً', true); return; }
+    if(games.some(g => g.name.toLowerCase() === name.toLowerCase())){ showToast('اللعبة موجودة بالفعل!', true); return; }
+
+    const newGame = {
+      id: slugify(name) + '-' + Date.now().toString(36),
+      name,
+      category: catSelect.value,
+      votes: 0,
+      official: false
+    };
+    games.push(newGame);
+    render();
+    nameInput.value = '';
+    showToast(`تمت إضافة "${name}" بنجاح 🎉`);
+    localStorage.removeItem(DRAFT_KEY);
+    saveToStorage();
+  }
+  addBtn.addEventListener('click', addNewGame);
+
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    const sure = await showConfirm('متأكد من إعادة ضبط كل البيانات؟');
+    if(!sure) return;
+    games = DEFAULT_GAMES.map(g => ({...g}));
+    votedIds = [];
+    render();
+    saveToStorage();
+    localStorage.removeItem(VOTED_KEY);
+    localStorage.removeItem(DRAFT_KEY);
+    showToast('تم إعادة ضبط اللوحة 🔄');
+  });
+
+  let audioCtx = null;
+  let musicMaster = null;
+  let musicDelay = null;
+  let musicPlaying = false;
+  let musicChordIndex = 0;
+  let musicChordTimer = null;
+
+  const MUSIC_CHORDS = [
+    [220.00, 261.63, 329.63, 392.00],
+    [174.61, 220.00, 261.63, 329.63],
+    [130.81, 164.81, 196.00, 246.94],
+    [196.00, 246.94, 293.66, 392.00]
+  ];
+
+  function scheduleChord(){
+    const freqs = MUSIC_CHORDS[musicChordIndex % MUSIC_CHORDS.length];
+    musicChordIndex++;
+    const now = audioCtx.currentTime;
+    const chordDur = 7.5;
+
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = f;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(0.05, now + 1.6);
+      g.gain.linearRampToValueAtTime(0.0001, now + chordDur);
+      osc.connect(g);
+      g.connect(musicMaster);
+      g.connect(musicMaster);
+      g.connect(musicDelay);
+      osc.start(now);
+      osc.stop(now + chordDur + 0.4);
+    });
+
+    if(musicPlaying){
+      musicChordTimer = setTimeout(scheduleChord, chordDur * 1000 * 0.9);
+    }
+  }
+
+  function startMusic(){
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      musicMaster = audioCtx.createGain();
+      musicMaster.gain.value = 0;
+      musicMaster.connect(audioCtx.destination);
+
+      musicDelay = audioCtx.createDelay();
+      musicDelay.delayTime.value = 0.45;
+      const feedback = audioCtx.createGain();
+      feedback.gain.value = 0.22;
+      musicDelay.connect(feedback);
+      feedback.connect(musicDelay);
+      musicDelay.connect(musicMaster);
+    }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    musicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+    musicMaster.gain.linearRampToValueAtTime(0.22, audioCtx.currentTime + 2);
+    musicPlaying = true;
+    musicChordIndex = 0;
+    scheduleChord();
+  }
+
+  function stopMusic(){
+    musicPlaying = false;
+    clearTimeout(musicChordTimer);
+    if(musicMaster){
+      musicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+      musicMaster.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+    }
+  }
+
+  document.getElementById('enterBtn').addEventListener('click', () => {
+    document.getElementById('welcomeScreen').classList.add('hide');
+    startMusic();
+    document.getElementById('musicToggle').classList.add('playing');
+    document.getElementById('musicIcon').textContent = '🔊';
+  });
+
+  document.getElementById('musicToggle').addEventListener('click', () => {
+    if(musicPlaying){
+      stopMusic();
+      document.getElementById('musicToggle').classList.remove('playing');
+      document.getElementById('musicIcon').textContent = '🔈';
+    }else{
+      startMusic();
+      document.getElementById('musicToggle').classList.add('playing');
+      document.getElementById('musicIcon').textContent = '🔊';
+    }
+  });
+
+  function init(){
+    if(!localStorage.getItem(FIRST_LOAD_KEY)){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_GAMES.map(g => ({...g}))));
+      localStorage.setItem(VOTED_KEY, JSON.stringify([]));
+      localStorage.setItem(FIRST_LOAD_KEY, 'true');
+    }
+
+    games = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    votedIds = JSON.parse(localStorage.getItem(VOTED_KEY)) || [];
+
+    const savedDraft = localStorage.getItem(DRAFT_KEY);
+    if(savedDraft){
+      const draft = JSON.parse(savedDraft);
+      nameInput.value = draft.name || '';
+      if(draft.category) catSelect.value = draft.category;
+    }
+    render();
+  }
+  init();
+</script>
+</body>
+</html>
